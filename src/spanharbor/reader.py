@@ -5,6 +5,7 @@ import csv
 import gzip
 import hashlib
 import zlib
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -35,7 +36,14 @@ def read_shard(path: Path, fields, audit):
     header = None
     i = 0
     try:
-        with (gzip.open(path, "rb") if compressed else path.open("rb")) as f:
+        with ExitStack() as stack:
+            f = stack.enter_context(path.open("rb"))
+            if compressed:
+                # GzipFile treats a missing first member as EOF. A real empty
+                # member has a header and trailer; peek without consuming either.
+                if not f.peek(1):
+                    raise InputError("gzip shard has no member")
+                f = stack.enter_context(gzip.GzipFile(fileobj=f, mode="rb"))
             while raw := f.readline(MAX_LINE + 1):
                 i += 1
                 if len(raw) > MAX_LINE:

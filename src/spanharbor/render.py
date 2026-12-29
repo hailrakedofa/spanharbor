@@ -32,7 +32,7 @@ def html_report(r):
     src = "".join(f'<tr><th scope="row">{esc(s["name"])}</th>'+''.join(f'<td>{s[k]:,}</td>'
                   for k in ("occupied","missing","duplicates","ambiguous_heights","checked_edges","broken_edges"))+"</tr>"
                   for s in r["sources"])
-    spans = "".join(f'<tr><td>{x["start"]}…{x["end"]}</td><td>{esc(NAMES[x["state"]])}</td>'
+    spans = "".join(f'<tr><td>{x["start"]}…<wbr>{x["end"]}</td><td>{esc(NAMES[x["state"]])}</td>'
                     f'<td>{esc(", ".join(x["broken_links"]) or "—")}</td></tr>' for x in r["findings_sample"])
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -43,12 +43,15 @@ main{{max-width:65rem;margin:auto;padding:clamp(1rem,5vw,4rem)}}h1{{font:700 cla
 .tag{{font:700 .82rem monospace;letter-spacing:.1em;text-transform:uppercase;color:#305c4a}}.band{{display:flex;height:18px;border-radius:4px;overflow:hidden}}
 ul{{display:flex;flex-wrap:wrap;gap:1.2rem;padding:0;list-style:none}}section{{margin:2rem 0}}
 table{{width:100%;border-collapse:collapse}}td,th{{padding:.45em;text-align:left;border-bottom:1px solid #c7d4cc}}
-.scroll{{overflow-x:auto}}footer{{border-top:2px solid #315e4c;padding-top:1rem}}code{{font:1em monospace}}</style></head>
+.scope,th[scope=row]{{overflow-wrap:anywhere}}th[scope=row]{{min-width:8rem}}
+.scroll{{max-width:100%;overflow-x:auto}}.scroll:focus-visible{{outline:2px solid #315e4c;outline-offset:2px}}
+footer{{border-top:2px solid #315e4c;padding-top:1rem}}code{{font:1em monospace}}</style></head>
 <body><main><span class="tag">Spanharbor / archival field report</span><h1>{esc(r['verdict'].capitalize())}.</h1>
-<p><b>{esc(r['network'])}</b> · execution heights <code>{a}…{b}</code> inclusive</p>
+<p class="scope"><b>{esc(r['network'])}</b> · execution heights <code>{a}…<wbr>{b}</code> inclusive</p>
 <section><h2>Evidence coverage</h2><div class="band" aria-hidden="true">{bands}</div><ul>{legend}</ul>
-<p>The bar shows proportions, not chronological order.</p></section><section><h2>Source ledger</h2>
-<div class="scroll"><table><thead><tr><th>Source</th><th>Present</th><th>Missing</th><th>Repeats</th><th>Ambiguous</th><th>Edges tested</th><th>Broken</th></tr></thead>
-<tbody>{src}</tbody></table></div></section><section><h2>Finding ranges</h2><p>Showing {len(r['findings_sample'])} of {r['finding_segment_count']} in height order.
-Use <code>spanharbor segments</code> for every range.</p><table><thead><tr><th>Inclusive heights</th><th>Evidence state</th><th>Broken links</th></tr></thead>
-<tbody>{spans}</tbody></table></section><footer>Agreement only compares the supplied archives; it does not establish canonicality, authenticity or finality.</footer></main></body></html>"""
+<p>The bar shows proportions, not chronological order.</p></section><section><h2 id="ledger">Source ledger</h2>
+<div class="scroll" role="region" aria-labelledby="ledger" tabindex="0"><table><thead><tr><th>Source</th><th>Present</th><th>Missing</th><th>Repeats</th><th>Ambiguous</th><th>Edges tested</th><th>Broken</th></tr></thead>
+<tbody>{src}</tbody></table></div></section><section><h2 id="findings">Finding ranges</h2><p>Showing {len(r['findings_sample'])} of {r['finding_segment_count']} in height order.
+Use <code>spanharbor segments</code> for every range.</p>
+<div class="scroll" role="region" aria-labelledby="findings" tabindex="0"><table><thead><tr><th>Inclusive heights</th><th>Evidence state</th><th>Broken links</th></tr></thead>
+<tbody>{spans}</tbody></table></div></section><footer>Agreement only compares the supplied archives; it does not establish canonicality, authenticity or finality.</footer></main></body></html>"""

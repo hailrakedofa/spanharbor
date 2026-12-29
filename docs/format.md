@@ -1,6 +1,6 @@
 # Manifest v1 and input contract
 
-Place a local UTF-8 manifest beside the data. The ordering of the two sources defines left and right. Each source independently declares the same network label; declarations are checked for equality, not attested. Blank lines in JSONL or CSV data are invalid. An empty JSONL file or header-only CSV is an empty shard, *not* an assertion that no blocks existed.
+Place a local UTF-8 manifest beside the data. The ordering of the two sources defines left and right. Each source independently declares the same network label; declarations are checked for equality, not attested. Blank lines in JSONL or CSV data are invalid. An empty JSONL file or header-only CSV is an empty shard, *not* an assertion that no blocks existed. A `.gz` shard must contain at least one gzip member: a zero-byte file is invalid, even when an empty decoded JSONL payload would be valid.
 
 ```json
 {
