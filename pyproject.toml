@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spanharbor"
+version = "0.1.0"
+description = "Offline agreement and coverage reports for two block archive extracts"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+authors = [{name = "Spanharbor contributors"}]
+keywords = ["data-quality", "archive", "blockchain", "reproducibility", "sqlite"]
+dependencies = []
+
+[project.scripts]
+spanharbor = "spanharbor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
