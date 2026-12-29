@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "network": "test-archive",
+  "span": [
+    100,
+    109
+  ],
+  "sources": [
+    {
+      "name": "Original",
+      "network": "test-archive",
+      "profile": "dune-hex",
+      "files": [
+        "original.csv"
+      ]
+    },
+    {
+      "name": "Mirror",
+      "network": "test-archive",
+      "profile": "warehouse-hex",
+      "files": [
+        "mirror.jsonl.gz"
+      ]
+    }
+  ]
+}
